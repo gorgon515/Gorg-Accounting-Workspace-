@@ -1,0 +1,65 @@
+[
+ {
+  "gate": "G0",
+  "name": "Offer",
+  "date": "2026-12-15",
+  "pass": "Signed RGNCS letter",
+  "if_fail": "Interview Citrin Long Island and EB Group immediately; keep RGNCS warm through the family friend; accept the first written offer that signs NY experience"
+ },
+ {
+  "gate": "G1",
+  "name": "REG",
+  "date": "2027-02-28",
+  "pass": "Pass",
+  "if_fail": "Retake within 8 weeks; push FAR to June and AUD to September; recheck TCP expiry"
+ },
+ {
+  "gate": "G2",
+  "name": "TCP window",
+  "date": "2026-12-31",
+  "pass": "Expiry on or after Sept 30, 2027",
+  "if_fail": "Sit FAR in April as planned and AUD in June; cut refereeing Jan-Apr 2027"
+ },
+ {
+  "gate": "G3",
+  "name": "FAR",
+  "date": "2027-06-30",
+  "pass": "Pass",
+  "if_fail": "Retake Aug/Sep with a tutor; lateral in 2028 on CPA candidacy + EA; licensure slips to mid/late 2028"
+ },
+ {
+  "gate": "G4",
+  "name": "License",
+  "date": "2028-02-29",
+  "pass": "All 4 sections + 1 yr experience",
+  "if_fail": "Stay at RGNCS until licensed only if a move would forfeit the Form 4B sign-off"
+ },
+ {
+  "gate": "G5",
+  "name": "Lateral",
+  "date": "2028-06-30",
+  "pass": "NYC PCS or international-PCS offer",
+  "if_fail": "Take Citrin Long Island PCS or a commercial-tax seat and transfer internally to NYC PCS within 12 months"
+ },
+ {
+  "gate": "G6",
+  "name": "Stage-2 exit",
+  "date": "2031-06-30",
+  "pass": "Manager/supervisor + CFP exam passed",
+  "if_fail": "Stay one more year; don't move to a wealth firm without the title"
+ },
+ {
+  "gate": "G7",
+  "name": "Side approval",
+  "date": "2031-09-30",
+  "pass": "Written approval in the offer",
+  "if_fail": "Take in-house international tax via Vaco/Highspring with approval instead"
+ },
+ {
+  "gate": "G8",
+  "name": "Launch",
+  "date": "2034-12-31",
+  "pass": "At least $120K recurring side revenue + 12 months' reserve + 3 active referral partners",
+  "if_fail": "Delay launch 12 months; no loans means the reserve is the safety net"
+ }
+]

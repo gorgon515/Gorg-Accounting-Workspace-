@@ -1,0 +1,428 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.vp{display:grid;gap:28px;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.vp *{box-sizing:border-box;min-width:0}
+.vp-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:end}
+@media(max-width:760px){.vp-head{grid-template-columns:minmax(0,1fr)}}
+.vp-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.vp-lede{margin:10px 0 0;font-size:16px;line-height:1.5;max-width:62ch}
+.vp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.vp-kpi{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 14px}
+.vp-kpi .n{display:block;font-family:var(--font-anthropic-serif);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.vp-kpi .l{font-size:13px;color:var(--color-fg-muted)}
+.vp-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:18px}
+.vp-h2{font-size:18px;font-weight:600;margin:0 0 4px}
+.vp-sub{font-size:13px;color:var(--color-fg-muted);margin:0 0 12px}
+.vp-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.vp-btn{font:inherit;font-size:13px;padding:6px 12px;min-height:34px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.vp-btn[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.vp-tl{position:relative;min-height:300px}
+.vp-tl svg{display:block;width:100%}
+.vp-tl svg text{font-size:12px;fill:var(--cds-text-secondary);paint-order:stroke;stroke:var(--color-panel);stroke-width:3px}
+.vp-tip{position:absolute;z-index:3;max-width:280px;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4}
+.vp-tip b{display:block}
+.vp-tip span{color:var(--cds-text-secondary)}
+.vp-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--color-fg-muted);margin-top:8px}
+.vp-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--color-fg-muted)}
+.vp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.vp-two{grid-template-columns:minmax(0,1fr)}}
+.vp-list{list-style:none;margin:0;padding:0}
+.vp-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:9px 0;border-top:1px solid var(--color-border-line)}
+.vp-list .d{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px;color:var(--color-fg-muted);padding-top:2px}
+.vp-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;margin-left:6px;border:1px solid currentColor}
+.vp-tag.bad{color:var(--color-bad)}.vp-tag.gate{color:var(--color-fg-muted)}
+.vp-field{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vp-field input{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg)}
+.vp-out{margin-top:14px;display:grid;gap:8px}
+.vp-out .big{font-family:var(--font-anthropic-serif);font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}
+.vp-verdict{padding:10px 12px;border-radius:8px;border-left:4px solid var(--color-fg-muted);background:var(--color-bg);font-size:14px;line-height:1.45}
+.vp-verdict.ok{border-color:var(--color-ok)}.vp-verdict.warn{border-color:var(--color-warn)}.vp-verdict.bad{border-color:var(--color-bad)}
+.vp-hbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.vp-hbar .track{position:relative;height:22px;background:var(--color-bg);border-radius:4px}
+.vp-hbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.vp-hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.vp-scroll{overflow-x:auto}
+.vp-table{width:100%;border-collapse:collapse;font-size:14px}
+.vp-table th{text-align:left;font-weight:600;font-size:13px;color:var(--color-fg-muted);padding:8px 8px;border-bottom:1px solid var(--color-border-line)}
+.vp-table td{padding:8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.vp-table td.dt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.vp-table select{font:inherit;font-size:14px;padding:4px 6px;border-radius:6px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg)}
+.vp-risks{margin:0;padding-left:20px;line-height:1.5}
+.vp-risks li{margin:6px 0}
+.vp-warn{color:var(--color-bad);font-size:13px;margin:6px 0 0}
+@media(max-width:600px){.vp-table thead{display:none}.vp-table tr{display:grid;padding:8px 0;border-bottom:1px solid var(--color-border-line)}.vp-table td{border:0;padding:3px 0}}
+</style>
+
+<div class="vp">
+  <header class="vp-head" id="overview">
+    <div>
+      <h1 class="vp-title">Vinny's career program, Dec 2026 to 2035</h1>
+      <p class="vp-lede">Next up: <b data-draw="nx-name" data-source="summary" data-field="next" data-row="0">—</b>, due <span data-draw="nx-date">—</span>. Next gate: <b data-draw="gt-name">—</b>, <span data-draw="gt-days" data-source="summary" data-field="gate_days" data-row="0">—</span> days out. FAR is the bottleneck: everything downstream assumes a license in early 2028.</p>
+    </div>
+    <div class="vp-kpis">
+      <div class="vp-kpi"><span class="n" data-draw="k-done" data-source="summary" data-field="done" data-row="0">—</span><span class="l">done of <span data-draw="k-total" data-source="summary" data-field="total" data-row="0">—</span> milestones</span></div>
+      <div class="vp-kpi"><span class="n" data-draw="k-prog" data-source="summary" data-field="in_progress" data-row="0">—</span><span class="l">in progress</span></div>
+      <div class="vp-kpi"><span class="n" data-draw="k-risk" data-source="summary" data-field="at_risk" data-row="0">—</span><span class="l">at risk or blocked</span></div>
+      <div class="vp-kpi"><span class="n" data-draw="k-over" data-source="summary" data-field="overdue" data-row="0">—</span><span class="l">overdue</span></div>
+    </div>
+  </header>
+
+  <section class="vp-card" id="timeline">
+    <h2 class="vp-h2">The plan on one line: five stages, five gates</h2>
+    <p class="vp-sub">Each dot is a milestone, diamonds are go/no-go gates. Point at or tap one for details.</p>
+    <div class="vp-bar">
+      <button class="vp-btn" data-span="all" aria-pressed="true">Whole plan to 2038</button>
+      <button class="vp-btn" data-span="24" aria-pressed="false">Next 24 months</button>
+    </div>
+    <div class="vp-tl" data-draw="timeline" data-source="tracker stages"></div>
+    <div class="vp-legend"><span><i style="background:var(--color-ok);border-color:var(--color-ok)"></i>Done</span><span><i class="lg-prog"></i>In progress</span><span><i style="background:var(--color-warn);border-color:var(--color-warn)"></i>At risk</span><span><i style="background:var(--color-bad);border-color:var(--color-bad)"></i>Blocked</span><span><i></i>Not started</span><span><i style="border-color:var(--color-bad);border-width:2.5px"></i>Overdue ring</span></div>
+  </section>
+
+  <div class="vp-two">
+    <section class="vp-card" id="next90">
+      <h2 class="vp-h2">Open items due in the next 90 days</h2>
+      <p class="vp-sub">Anything overdue sits at the top.</p>
+      <ul class="vp-list" data-draw="next90" data-source="tracker"></ul>
+    </section>
+    <section class="vp-card" id="tcp">
+      <h2 class="vp-h2">TCP credit window</h2>
+      <p class="vp-sub">New York gives 30 months from the TCP score release date to sit REG, FAR and AUD. Enter the release date from the score report.</p>
+      <form class="vp-field" id="tcp-form">
+        <label for="tcp-date">TCP score release date</label>
+        <input type="date" id="tcp-date" min="2024-01-01" max="2027-12-31">
+        <button class="vp-btn" type="submit">Save</button>
+      </form>
+      <p class="vp-warn" id="tcp-unsaved" hidden>That wasn't saved. Only an editor of this dashboard can save it.</p>
+      <div class="vp-out" data-draw="tcp" data-source="inputs"></div>
+    </section>
+  </div>
+
+  <div class="vp-two">
+    <section class="vp-card" id="far">
+      <h2 class="vp-h2">FAR: 15 to 20 points short, twice</h2>
+      <p class="vp-sub">His scaled scores against the 75 needed to pass. Rated "Weaker" in every area both times, so budget 150 to 200 hours as a first-timer, on a non-Becker course.</p>
+      <div data-draw="far" data-source="far_attempts"></div>
+    </section>
+    <section class="vp-card" id="rates">
+      <h2 class="vp-h2">FAR has the lowest pass rate of his remaining sections</h2>
+      <p class="vp-sub">AICPA cumulative 2026 pass rates through Q3. REG in December is his best odds.</p>
+      <div data-draw="rates" data-source="pass_rates"></div>
+    </section>
+  </div>
+
+  <section class="vp-card" id="milestones">
+    <h2 class="vp-h2">All milestones</h2>
+    <p class="vp-sub">Change a status and it saves for everyone who opens this dashboard.</p>
+    <div class="vp-bar">
+      <button class="vp-btn" data-stage="" aria-pressed="true">All stages</button>
+      <button class="vp-btn" data-stage="0" aria-pressed="false">0 Lock-in</button>
+      <button class="vp-btn" data-stage="1" aria-pressed="false">1 RGNCS + exams</button>
+      <button class="vp-btn" data-stage="2" aria-pressed="false">2 Mid-tier PCS</button>
+      <button class="vp-btn" data-stage="3" aria-pressed="false">3 Wealth / MFO</button>
+      <button class="vp-btn" data-stage="4" aria-pressed="false">4 Own firm</button>
+    </div>
+    <p class="vp-warn" id="st-unsaved" hidden>That status wasn't saved. Only an editor of this dashboard can change it.</p>
+    <div class="vp-scroll">
+      <table class="vp-table" data-source="tracker" data-row-key="id">
+        <thead><tr><th>Stage</th><th data-field="milestone">Milestone</th><th data-field="label">Target</th><th data-field="dependency">Depends on</th><th>Status</th></tr></thead>
+        <tbody data-draw="ms-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="vp-card" id="gates">
+    <h2 class="vp-h2">Decision gates and fallbacks</h2>
+    <p class="vp-sub">If a gate fails, the fallback runs. No improvising.</p>
+    <div class="vp-scroll">
+      <table class="vp-table" data-source="gates" data-row-key="gate">
+        <thead><tr><th>Gate</th><th>By</th><th data-field="pass">Pass condition</th><th data-field="if_fail">If it fails</th></tr></thead>
+        <tbody data-draw="gate-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="vp-card" id="risks">
+    <h2 class="vp-h2">Biggest risks</h2>
+    <ol class="vp-risks">
+      <li><b>FAR is the plan.</b> Another fail costs 6 to 12 months; losing TCP credit costs more. Becker has failed him twice.</li>
+      <li><b>The verbal offer has no legal weight in New York.</b> No signed letter by Dec 15 means no job.</li>
+      <li><b>2027 overload.</b> Busy season, FAR, EA and refereeing at once. Refereeing goes Jan to Apr 2027.</li>
+      <li><b>$25M+ families at 30 is self-deception.</b> Plan revenue around business owners and cross-border professionals; ultra-wealthy is 2038+.</li>
+      <li><b>No investment track record.</b> Stage 3 exists to fix it; skip it and use a platform or outsourced CIO at launch.</li>
+      <li><b>The side practice can get him fired.</b> Nothing paid without written approval. Never firm software, time or clients.</li>
+      <li><b>Prestige-maximizing moves</b> (Big 4 ITS, then UBS) delay the launch and block the side practice.</li>
+      <li><b>Russian-speaking clients carry sanctions and AML exposure.</b> Screen every one.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+{
+  const today = () => new Date().toISOString().slice(0, 10);
+  const days = (iso) => Math.round((Date.parse(iso) - Date.parse(today())) / 864e5);
+  const fmt = d3.utcFormat('%b %-d, %Y');
+  window.vpDate = (iso) => iso ? fmt(new Date(iso + 'T00:00:00Z')) : '';
+  window.vpStatuses = ['Not started', 'In progress', 'Done', 'At risk', 'Blocked'];
+
+  dash.calc('tracker', {
+    title: 'Milestones with current status',
+    description: 'Plan milestones with the latest saved status; overdue means the target date has passed and it is not done.',
+    inputs: ['milestones', 'status'],
+    fn: (milestones, status) => {
+      const t = new Date().toISOString().slice(0, 10);
+      const saved = new Map((status || []).map((r) => [r.id, r]));
+      return milestones.map((m) => {
+        const o = saved.get(m.id);
+        const st = o && o.status ? o.status : m.status;
+        return {...m, stage: Number(m.stage), status: st, overdue: (m.date < t && st !== 'Done') ? 'yes' : 'no'};
+      });
+    }
+  });
+
+  dash.calc('summary', {
+    title: 'Program summary',
+    description: 'Milestone counts by status, the next open milestone and the next open gate by target date.',
+    inputs: ['tracker'],
+    fn: (tracker) => {
+      const t = new Date().toISOString().slice(0, 10);
+      const n = (s) => tracker.filter((r) => r.status === s).length;
+      const open = tracker.filter((r) => r.status !== 'Done').sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      const nx = open.find((r) => r.date >= t) || open[0];
+      const gt = open.filter((r) => r.gate === 'yes').find((r) => r.date >= t) || open.find((r) => r.gate === 'yes');
+      const d = (r) => r ? Math.round((Date.parse(r.date) - Date.parse(t)) / 864e5) : null;
+      return [{total: tracker.length, done: n('Done'), in_progress: n('In progress'), at_risk: n('At risk') + n('Blocked'),
+        overdue: tracker.filter((r) => r.overdue === 'yes').length,
+        next: nx ? nx.milestone : 'nothing open', next_date: nx ? nx.date : '', next_days: d(nx),
+        gate: gt ? gt.milestone.replace(/^GATE( G\d)?( \(launch\))?:?\s*/, '') : 'none open', gate_date: gt ? gt.date : '', gate_days: d(gt)}];
+    }
+  });
+
+  const one = (name, field, f) => dash.draw(name, (el) => {
+    const s = dash.data('summary');
+    if (s.status !== 'ok' || !s.data || !s.data[0]) { el.textContent = '—'; return; }
+    const v = s.data[0][field];
+    el.textContent = f ? f(v) : String(v ?? '—');
+  });
+  one('nx-name', 'next');
+  one('nx-date', 'next_date', window.vpDate);
+  one('gt-name', 'gate');
+  one('gt-days', 'gate_days');
+  one('k-done', 'done');
+  one('k-total', 'total');
+  one('k-prog', 'in_progress');
+  one('k-risk', 'at_risk');
+  one('k-over', 'overdue');
+
+  window.vpColor = (s) => ({'Done': 'var(--color-ok)', 'In progress': dash.colors[0], 'At risk': 'var(--color-warn)', 'Blocked': 'var(--color-bad)'})[s] || 'var(--color-panel)';
+
+  dash.draw('timeline', (el) => {
+    const t = dash.data('tracker'), g = dash.data('stages');
+    if (t.status !== 'ok' || g.status !== 'ok') {
+      el.textContent = (t.status === 'error' || g.status === 'error') ? 'The timeline could not load.' : '—';
+      return;
+    }
+    el.textContent = '';
+    const span = dash.params().span || 'all';
+    const W = el.clientWidth || 700, narrow = W < 560;
+    const lanes = g.data.map((s) => ({...s, stage: Number(s.stage)}));
+    const labelW = narrow ? 0 : 130, laneH = narrow ? 62 : 50, top = 26;
+    const H = top + lanes.length * laneH + 6;
+    const p = (s) => new Date(s + 'T00:00:00Z');
+    const x0 = p('2026-11-15'), x1 = span === '24' ? p('2028-12-31') : p('2039-01-31');
+    const x = d3.scaleUtc().domain([x0, x1]).range([labelW + 8, W - 10]).clamp(true);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Timeline of five plan stages from December 2026 to 2038 with milestones and gates coloured by status');
+    const ticks = span === '24' ? d3.utcMonth.every(narrow ? 6 : 3).range(p('2027-01-01'), x1) : d3.utcYear.every(narrow ? 3 : 1).range(p('2027-01-01'), x1);
+    const tf = span === '24' ? d3.utcFormat("%b '%y") : d3.utcFormat('%Y');
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', (d) => x(d)).attr('x2', (d) => x(d))
+      .attr('y1', top - 6).attr('y2', H).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', (d) => x(d)).attr('y', 14).attr('text-anchor', 'middle').text((d) => tf(d));
+    lanes.forEach((s, i) => {
+      const y = top + i * laneH;
+      const a = x(p(s.start)), b = x(p(s.end));
+      if (b > a) svg.append('rect').attr('x', a).attr('y', y + 4).attr('width', b - a).attr('height', laneH - 8).attr('rx', 6)
+        .style('fill', dash.colors[i % dash.colors.length]).style('opacity', 0.13);
+      svg.append('text').attr('x', narrow ? 10 : 4).attr('y', narrow ? y + 18 : y + laneH / 2 + 4).text(s.stage + ' ' + s.name)
+        .style('fill', 'var(--color-fg)').style('font-weight', 600);
+    });
+    const tx = x(new Date());
+    svg.append('line').attr('x1', tx).attr('x2', tx).attr('y1', top - 6).attr('y2', H).style('stroke', 'var(--color-bad)').style('stroke-dasharray', '3 3');
+    const pts = [];
+    lanes.forEach((s, i) => {
+      const rows = t.data.filter((r) => r.stage === s.stage && p(r.date) >= x0 && p(r.date) <= x1).sort((a, b) => a.date < b.date ? -1 : 1);
+      const last = [-1e9, -1e9, -1e9];
+      const base = top + i * laneH + (narrow ? 30 : 14);
+      rows.forEach((r) => {
+        const px = x(p(r.date));
+        let k = last.findIndex((l) => px - l >= 11);
+        if (k < 0) k = last.indexOf(Math.min(...last));
+        last[k] = px;
+        pts.push({r, px, py: base + k * (narrow ? 10 : 11)});
+      });
+    });
+    const tip = document.createElement('div');
+    tip.className = 'vp-tip'; tip.hidden = true; el.appendChild(tip);
+    const show = (ev, d) => {
+      tip.replaceChildren();
+      const b = document.createElement('b'); b.textContent = d.r.milestone;
+      const s1 = document.createElement('span'); s1.textContent = d.r.label + ' · ' + d.r.status + (d.r.overdue === 'yes' ? ' · overdue' : '');
+      const s2 = document.createElement('div'); s2.textContent = 'Depends on: ' + d.r.dependency;
+      tip.append(b, s1, s2); tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(d.px - 140, W - 280)) + 'px';
+      tip.style.top = (d.py + 12) + 'px';
+    };
+    svg.append('g').selectAll('path').data(pts).join('path')
+      .attr('d', (d) => d.r.gate === 'yes' ? d3.symbol(d3.symbolDiamond, 90)() : d3.symbol(d3.symbolCircle, 48)())
+      .attr('transform', (d) => `translate(${d.px},${d.py})`)
+      .style('fill', (d) => window.vpColor(d.r.status))
+      .style('stroke', (d) => d.r.overdue === 'yes' ? 'var(--color-bad)' : (d.r.status === 'Not started' ? 'var(--color-fg-muted)' : window.vpColor(d.r.status)))
+      .style('stroke-width', (d) => d.r.overdue === 'yes' ? 2.5 : 1.5)
+      .style('cursor', 'pointer')
+      .on('mouseenter', show).on('click', show).on('mouseleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('next90', (el) => {
+    const t = dash.data('tracker');
+    if (t.status !== 'ok') { el.textContent = t.status === 'error' ? 'Could not load milestones.' : ''; return; }
+    const lim = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
+    const rows = t.data.filter((r) => r.status !== 'Done' && (r.overdue === 'yes' || r.date <= lim))
+      .sort((a, b) => (a.overdue === b.overdue ? 0 : a.overdue === 'yes' ? -1 : 1) || (a.date < b.date ? -1 : 1));
+    el.replaceChildren(...(rows.length ? rows : [null]).map((r) => {
+      const li = document.createElement('li');
+      if (!r) { li.textContent = 'Nothing open in the next 90 days.'; return li; }
+      const d = document.createElement('span'); d.className = 'd'; d.textContent = window.vpDate(r.date);
+      const m = document.createElement('span'); m.textContent = r.milestone;
+      const tag = (txt, cls) => { const tg = document.createElement('span'); tg.className = 'vp-tag ' + cls; tg.textContent = txt; m.append(tg); };
+      if (r.overdue === 'yes') tag('overdue', 'bad');
+      if (r.gate === 'yes') tag('gate', 'gate');
+      if (r.status !== 'Not started') tag(r.status, 'gate');
+      li.append(d, m); return li;
+    }));
+  });
+
+  window.vpTcp = () => {
+    const inp = document.getElementById('tcp-date');
+    const typed = inp && inp.value && inp.validity.valid ? inp.value : '';
+    const s = dash.data('inputs');
+    const row = s.status === 'ok' ? (s.data || []).find((r) => r.id === 'tcp') : null;
+    return typed || (row && row.date) || '';
+  };
+
+  dash.draw('tcp', (el) => {
+    const rel = window.vpTcp();
+    el.replaceChildren();
+    if (!rel) { const p = document.createElement('p'); p.textContent = 'No date entered yet. This is milestone 1, due Dec 5.'; el.append(p); return; }
+    const r = new Date(rel + 'T00:00:00Z');
+    const e = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 30, r.getUTCDate()));
+    const exp = e.toISOString().slice(0, 10);
+    const big = document.createElement('div'); big.className = 'big'; big.textContent = window.vpDate(exp);
+    const cap = document.createElement('div'); cap.textContent = 'Last day to sit REG, FAR and AUD: ' + days(exp) + ' days from today.';
+    const v = document.createElement('div'); v.className = 'vp-verdict';
+    if (exp < '2027-08-15') { v.classList.add('bad'); v.textContent = 'Expiry lands before the planned AUD sitting. Sit FAR in April 2027 and AUD no later than June 2027, and cut refereeing Jan to Apr 2027. A slip here means retaking TCP and a 2029 license.'; }
+    else if (exp < '2027-09-30') { v.classList.add('warn'); v.textContent = 'Expiry is before Sept 30, 2027. Keep FAR in April and AUD in June/July as originally planned, and accept the busy-season load.'; }
+    else { v.classList.add('ok'); v.textContent = 'Window clears Sept 30, 2027. Use the recommended sequence: FAR between Apr 20 and May 31, AUD late July to August 2027.'; }
+    el.append(big, cap, v);
+  });
+
+  const hbars = (el, rows, label, val, max, suffix, color) => {
+    el.replaceChildren(...rows.map((r) => {
+      const row = document.createElement('div'); row.className = 'vp-hbar';
+      const l = document.createElement('span'); l.textContent = r[label];
+      const tr = document.createElement('div'); tr.className = 'track';
+      const f = document.createElement('div'); f.className = 'fill'; f.style.width = (100 * Number(r[val]) / max) + '%'; f.style.background = color(r);
+      tr.append(f);
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = r[val] + suffix;
+      row.append(l, tr, v); return row;
+    }));
+  };
+
+  dash.draw('far', (el) => {
+    const s = dash.data('far_attempts');
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Could not load scores.' : '—'; return; }
+    const PASS = 75;
+    hbars(el, [...s.data, {attempt: 'Pass mark', score: PASS}], 'attempt', 'score', 99, '', (r) => r.attempt === 'Pass mark' ? 'var(--cds-chart-muted)' : 'var(--color-bad)');
+  });
+
+  dash.draw('rates', (el) => {
+    const s = dash.data('pass_rates');
+    if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Could not load pass rates.' : '—'; return; }
+    hbars(el, s.data, 'section', 'rate', 100, '%', (r) => r.section === 'FAR' ? dash.colors[0] : 'var(--cds-chart-muted)');
+  });
+
+  window.vpSave = async (path, row, msgId) => {
+    let ok = true;
+    try { const db = await claude.use('db'); await db.doc(path).set(row); } catch (e) { ok = false; }
+    document.querySelectorAll('#' + msgId).forEach((p) => { p.hidden = ok; });
+  };
+
+  dash.draw('ms-rows', (el) => {
+    const t = dash.data('tracker');
+    el.replaceChildren();
+    if (t.status !== 'ok') {
+      if (t.status === 'error') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = 'Milestones could not load.'; tr.append(td); el.append(tr); }
+      return;
+    }
+    const st = dash.params().stage ?? '';
+    const rows = t.data.filter((r) => st === '' || String(r.stage) === String(st));
+    el.append(...rows.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const c = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; return td; };
+      const tdD = c(r.label, 'dt');
+      if (r.overdue === 'yes') { const tg = document.createElement('span'); tg.className = 'vp-tag bad'; tg.textContent = 'overdue'; tdD.append(tg); }
+      const tdM = c(r.milestone);
+      if (r.gate === 'yes') tdM.style.fontWeight = '600';
+      const tdS = document.createElement('td');
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Status of ' + r.milestone);
+      window.vpStatuses.forEach((s) => sel.append(new Option(s, s)));
+      sel.value = r.status;
+      if (r.status !== 'Not started') sel.style.borderColor = window.vpColor(r.status);
+      sel.onchange = () => window.vpSave('data/program/status/' + r.id, {status: sel.value, updated: new Date().toISOString()}, 'st-unsaved');
+      tdS.append(sel);
+      tr.append(c(String(r.stage)), tdM, tdD, c(r.dependency), tdS);
+      return tr;
+    }));
+  });
+
+  dash.draw('gate-rows', (el) => {
+    const g = dash.data('gates');
+    el.replaceChildren();
+    if (g.status !== 'ok') return;
+    el.append(...g.data.map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.gate;
+      const c = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; return td; };
+      const tdG = c(r.gate + ' ' + r.name); tdG.style.fontWeight = '600';
+      tr.append(tdG, c(window.vpDate(r.date), 'dt'), c(r.pass), c(r.if_fail));
+      return tr;
+    }));
+  });
+
+  document.querySelectorAll('[data-span]').forEach((b) => b.addEventListener('click', () => {
+    dash.setParams({span: b.dataset.span});
+    document.querySelectorAll('[data-span]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  }));
+  document.querySelectorAll('[data-stage]').forEach((b) => b.addEventListener('click', () => {
+    dash.setParams({stage: b.dataset.stage});
+    document.querySelectorAll('[data-stage]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  }));
+  document.querySelectorAll('#tcp-date').forEach((inp) => {
+    inp.addEventListener('input', () => dash.draw('tcp'));
+    inp.addEventListener('change', () => dash.draw('tcp'));
+  });
+  document.querySelectorAll('#tcp-form').forEach((f) => f.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const inp = document.getElementById('tcp-date');
+    if (inp && inp.value && inp.validity.valid) window.vpSave('data/program/inputs/tcp', {date: inp.value, updated: new Date().toISOString()}, 'tcp-unsaved');
+  }));
+  dash.onData(() => {
+    const inp = document.getElementById('tcp-date');
+    const s = dash.data('inputs');
+    if (inp && !inp.value && document.activeElement !== inp && s.status === 'ok') {
+      const row = (s.data || []).find((r) => r.id === 'tcp');
+      if (row && row.date) inp.value = row.date;
+    }
+    document.querySelectorAll('.lg-prog').forEach((i) => { i.style.background = dash.colors[0]; i.style.borderColor = dash.colors[0]; });
+  });
+}
+</script>
