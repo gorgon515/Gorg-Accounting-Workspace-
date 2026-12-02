@@ -68,6 +68,19 @@
     </div>
   </header>
 
+  <section class="vp-card" id="jobs">
+    <h2 class="vp-h2">2027 job search: lock a written offer by Dec 15</h2>
+    <p class="vp-sub">RGNCS is the primary target. Everything else is a backup until a signed letter arrives. Change a stage and it saves for everyone who opens this dashboard.</p>
+    <p class="vp-sub"><b data-draw="job-live" data-source="jobs_sum" data-field="live" data-row="0">—</b> active targets, <b data-draw="job-applied" data-source="jobs_sum" data-field="applied" data-row="0">—</b> applied or further, <b data-draw="job-offers" data-source="jobs_sum" data-field="offers" data-row="0">—</b> written offers.</p>
+    <p class="vp-warn" id="job-unsaved" hidden>That stage wasn't saved. Only an editor of this dashboard can change it.</p>
+    <div class="vp-scroll">
+      <table class="vp-table" data-source="jobs" data-row-key="id">
+        <thead><tr><th data-field="firm">Firm</th><th data-field="role">Role</th><th data-field="pay">Pay</th><th data-field="next_step">Next step</th><th>Stage</th></tr></thead>
+        <tbody data-draw="job-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="vp-card" id="timeline">
     <h2 class="vp-h2">The plan on one line: five stages, five gates</h2>
     <p class="vp-sub">Each dot is a milestone, diamonds are go/no-go gates. Point at or tap one for details.</p>
@@ -394,6 +407,60 @@
       const c = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; return td; };
       const tdG = c(r.gate + ' ' + r.name); tdG.style.fontWeight = '600';
       tr.append(tdG, c(window.vpDate(r.date), 'dt'), c(r.pass), c(r.if_fail));
+      return tr;
+    }));
+  });
+
+  window.vpJobStages = ['Target', 'Outreach sent', 'Applied', 'Interview', 'Verbal offer', 'Written offer', 'Accepted', 'Rejected', 'Dropped'];
+
+  dash.calc('jobs_sum', {
+    title: 'Job search counts',
+    description: 'Active targets (not rejected, dropped or accepted), applications at Applied or later, and written offers.',
+    inputs: ['jobs'],
+    fn: (jobs) => {
+      const closed = ['Rejected', 'Dropped', 'Accepted'];
+      const past = ['Applied', 'Interview', 'Verbal offer', 'Written offer', 'Accepted'];
+      return [{live: jobs.filter((j) => !closed.includes(j.stage)).length,
+        applied: jobs.filter((j) => past.includes(j.stage)).length,
+        offers: jobs.filter((j) => j.stage === 'Written offer' || j.stage === 'Accepted').length}];
+    }
+  });
+
+  [['job-live', 'live'], ['job-applied', 'applied'], ['job-offers', 'offers']].forEach(([n, f]) => dash.draw(n, (el) => {
+    const s = dash.data('jobs_sum');
+    el.textContent = s.status === 'ok' && s.data && s.data[0] ? String(s.data[0][f]) : '—';
+  }));
+
+  dash.draw('job-rows', (el) => {
+    const j = dash.data('jobs');
+    el.replaceChildren();
+    if (j.status !== 'ok') {
+      if (j.status === 'error') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 5; td.textContent = 'The job list could not load.'; tr.append(td); el.append(tr); }
+      return;
+    }
+    const order = (r) => Number(r.priority || 99);
+    el.append(...[...j.data].sort((a, b) => order(a) - order(b)).map((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      const c = (txt) => { const td = document.createElement('td'); td.textContent = txt || ''; return td; };
+      const tdF = document.createElement('td');
+      const name = document.createElement('b'); name.textContent = r.firm; tdF.append(name);
+      if (r.location) { const loc = document.createElement('div'); loc.style.fontSize = '13px'; loc.style.color = 'var(--color-fg-muted)'; loc.textContent = r.location; tdF.append(loc); }
+      const tdR = document.createElement('td');
+      if (r.link && /^https?:\/\//.test(r.link)) { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.role; tdR.append(a); }
+      else tdR.textContent = r.role;
+      const tdS = document.createElement('td');
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', 'Stage for ' + r.firm);
+      const opts = window.vpJobStages.includes(r.stage) ? window.vpJobStages : [r.stage, ...window.vpJobStages];
+      opts.forEach((s) => sel.append(new Option(s, s)));
+      sel.value = r.stage;
+      sel.onchange = async () => {
+        let ok = true;
+        try { const db = await claude.use('db'); await db.doc('data/program/jobs/' + r.id).update({stage: sel.value, updated: new Date().toISOString()}); } catch (e) { ok = false; }
+        document.querySelectorAll('#job-unsaved').forEach((p) => { p.hidden = ok; });
+      };
+      tdS.append(sel);
+      tr.append(tdF, tdR, c(r.pay), c(r.next_step), tdS);
       return tr;
     }));
   });
